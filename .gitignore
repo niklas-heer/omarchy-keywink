@@ -1,0 +1,16 @@
+# Scratch and temporary output
+scratch/
+tmp/
+*.tmp
+*.log
+.qmllint-imports/
+
+# Editors and OS files
+.idea/
+.vscode/
+*.swp
+*~
+.DS_Store
+
+# Node (the tests need no packages)
+node_modules/

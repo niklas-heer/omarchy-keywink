@@ -1,0 +1,28 @@
+{
+  "footer.hintRoot": "Type key · ↑↓ select · Esc close",
+  "footer.hintNested": "Type key · ⌫ back · Esc close",
+  "footer.emptyRoot": "No shortcuts here · Esc close",
+  "footer.emptyNested": "No shortcuts here · ⌫ back · Esc close",
+  "footer.starter": "Starter config · customize %1",
+  "footer.count": {
+    "one": "%1 key",
+    "other": "%1 keys"
+  },
+  "footer.reloaded": "✓ Config reloaded",
+  "footer.reloadFailed": "Config reload failed",
+  "footer.configError": "Config error: %1",
+  "footer.keptLastGood": "Showing the last working config until the file is fixed",
+  "footer.warnings": {
+    "one": "%1 config warning: %2",
+    "other": "%1 config warnings, first: %2"
+  },
+  "footer.cannotRun": "Cannot run: %1",
+  "footer.nothingToRepeat": "Nothing to repeat yet",
+  "footer.noKey": "Nothing on %1",
+  "footer.missingKey": "No group on %1",
+  "list.empty": "This group is empty",
+  "list.noConfig": "Fix the config file to see your keys",
+  "error.unreadable": "The config file cannot be read.",
+  "notify.nothingToRepeat": "Nothing to repeat yet",
+  "notify.copied": "Copied snippet to clipboard"
+}

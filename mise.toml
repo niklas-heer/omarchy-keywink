@@ -1,0 +1,28 @@
+[tools]
+node = "lts"
+
+[tasks.test]
+description = "Run the logic unit tests"
+run = "node --test test/*.test.mjs"
+
+[tasks.validate]
+description = "Validate the plugin folder against Omarchy's manifest rules"
+run = "omarchy plugin validate ."
+
+[tasks.lint]
+description = "Lint every QML file against the installed omarchy-shell"
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+shell_dir="${OMARCHY_PATH:-/usr/share/omarchy}/shell"
+qmllint="${QMLLINT:-/usr/lib/qt6/bin/qmllint}"
+imports=$(mktemp -d)
+trap 'rm -rf "$imports"' EXIT
+# omarchy-shell resolves "qs.*" imports from its own folder; expose it as qs.
+ln -s "$shell_dir" "$imports/qs"
+"$qmllint" -I "$imports" *.qml
+'''
+
+[tasks.check]
+description = "Everything CI should run: validate, lint, and test"
+depends = ["validate", "lint", "test"]

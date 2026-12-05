@@ -1,0 +1,181 @@
+{
+  "type": "group",
+  "actions": [
+    {
+      "key": "g",
+      "type": "group",
+      "label": "Go to app",
+      "icon": "󰀻",
+      "shortcutHint": "✦ G",
+      "actions": [
+        {
+          "key": "t",
+          "type": "application",
+          "label": "Terminal",
+          "value": "xdg-terminal-exec",
+          "icon": "󰆍"
+        },
+        {
+          "key": "b",
+          "type": "omarchy",
+          "label": "Browser",
+          "value": "launch browser",
+          "icon": "󰖟"
+        },
+        {
+          "key": "f",
+          "type": "omarchy",
+          "label": "Files",
+          "value": "launch files",
+          "icon": "󰝰"
+        },
+        {
+          "key": "a",
+          "type": "omarchy",
+          "label": "About this system",
+          "value": "launch about",
+          "icon": "󰍹"
+        }
+      ]
+    },
+    {
+      "key": "s",
+      "type": "group",
+      "label": "Capture",
+      "icon": "󰄀",
+      "shortcutHint": "✦ S",
+      "actions": [
+        {
+          "key": "s",
+          "type": "omarchy",
+          "label": "Smart screenshot",
+          "value": "screenshot",
+          "icon": "󰹑"
+        },
+        {
+          "key": "c",
+          "type": "omarchy",
+          "label": "Region",
+          "value": "capture screenshot region",
+          "icon": "󰩭"
+        },
+        {
+          "key": "w",
+          "type": "omarchy",
+          "label": "Window",
+          "value": "capture screenshot windows",
+          "icon": "󰖲"
+        },
+        {
+          "key": "f",
+          "type": "omarchy",
+          "label": "Full screen",
+          "value": "capture screenshot fullscreen",
+          "icon": "󰊓"
+        },
+        {
+          "key": "t",
+          "type": "omarchy",
+          "label": "Text from screen (OCR)",
+          "value": "capture text",
+          "icon": "󱄽"
+        },
+        {
+          "key": "r",
+          "type": "omarchy",
+          "label": "Start or stop recording",
+          "value": "capture screenrecording",
+          "icon": "󰑋"
+        }
+      ]
+    },
+    {
+      "key": "x",
+      "type": "group",
+      "label": "System",
+      "icon": "󰒓",
+      "shortcutHint": "✦ X",
+      "actions": [
+        {
+          "key": "l",
+          "type": "omarchy",
+          "label": "Lock",
+          "value": "system lock",
+          "icon": "󰌾"
+        },
+        {
+          "key": "i",
+          "type": "omarchy",
+          "label": "Toggle idle lock",
+          "value": "toggle idle",
+          "icon": "󰅶"
+        },
+        {
+          "key": "n",
+          "type": "omarchy",
+          "label": "Toggle night light",
+          "value": "toggle nightlight",
+          "icon": "󰖔"
+        },
+        {
+          "key": "t",
+          "type": "omarchy",
+          "label": "Theme switcher",
+          "value": "theme switcher",
+          "icon": "󰏘"
+        },
+        {
+          "key": "b",
+          "type": "omarchy",
+          "label": "Next background",
+          "value": "theme bg next",
+          "icon": "󰸉"
+        }
+      ]
+    },
+    {
+      "key": "w",
+      "type": "group",
+      "label": "Windows",
+      "icon": "󱂬",
+      "shortcutHint": "✦ W",
+      "actions": [
+        {
+          "key": "t",
+          "type": "command",
+          "label": "Toggle floating",
+          "value": "hyprctl dispatch 'hl.dsp.window.float({ action = \"toggle\" })'",
+          "icon": "󰉈"
+        },
+        {
+          "key": "f",
+          "type": "command",
+          "label": "Full screen",
+          "value": "hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = \"fullscreen\" })'",
+          "icon": "󰊓"
+        },
+        {
+          "key": "m",
+          "type": "command",
+          "label": "Full width",
+          "value": "hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = \"maximized\" })'",
+          "icon": "󰖯"
+        },
+        {
+          "key": "p",
+          "type": "omarchy",
+          "label": "Pop out and pin",
+          "value": "hyprland window pop",
+          "icon": "󰀽"
+        },
+        {
+          "key": "g",
+          "type": "omarchy",
+          "label": "Toggle gaps",
+          "value": "hyprland window gaps toggle",
+          "icon": "󰌨"
+        }
+      ]
+    }
+  ]
+}
