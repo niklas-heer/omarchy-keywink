@@ -2,13 +2,24 @@
   "schemaVersion": 1,
   "id": "io.github.niklas-heer.keywink",
   "name": "Keywink",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": "Niklas Heer",
   "license": "MIT",
   "description": "Keyboard launcher with a centered Key Guide: one shortcut, then single keys run apps and commands.",
-  "kinds": ["overlay"],
+  "kinds": [
+    "overlay",
+    "bar-widget"
+  ],
   "keepLoaded": true,
   "entryPoints": {
-    "overlay": "Overlay.qml"
+    "overlay": "Overlay.qml",
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Keywink",
+    "description": "Open the Key Guide, check setup status, and edit your config.",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right"
   }
 }

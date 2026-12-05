@@ -1008,3 +1008,152 @@ function buildActionExec(item, homeDir) {
     return execError("Unknown action type.")
   }
 }
+
+// ----------------------------------------------------------------- bar widget
+
+var PLUGIN_ID = "io.github.niklas-heer.keywink"
+var MAX_SUMMARY_HINTS = 6
+// bindings.lua is only searched for the plugin id; a larger file is read up
+// to this many UTF-16 units.
+var MAX_BINDINGS_CHARS = 1048576
+
+// Counts for the bar popup's status line: every group and action below the
+// root, plus the shortcut hints of the top-level items in config order.
+// Works on a root from parseConfig() or starterConfig(); anything else
+// counts as empty. The walk is iterative and bounded by LIMITS, so a
+// hand-built tree cannot run it away.
+function summarizeConfig(rootGroup) {
+  var summary = { groups: 0, actions: 0, hints: [] }
+  if (!rootGroup || typeof rootGroup !== "object" || !Array.isArray(rootGroup.actions)) return summary
+
+  var top = rootGroup.actions
+  for (var h = 0; h < top.length && summary.hints.length < MAX_SUMMARY_HINTS; h++) {
+    var item = top[h]
+    if (!item || typeof item.shortcutHint !== "string") continue
+    var hint = cleanText(item.shortcutHint, LIMITS.maxHintChars)
+    if (hint && summary.hints.indexOf(hint) === -1) summary.hints.push(hint)
+  }
+
+  var stack = [{ items: top, depth: 0 }]
+  var visited = 0
+  while (stack.length > 0) {
+    var frame = stack.pop()
+    for (var i = 0; i < frame.items.length; i++) {
+      if (++visited > LIMITS.maxTotalItems) return summary
+      var entry = frame.items[i]
+      if (!entry || typeof entry !== "object") continue
+      if (entry.type === "group") {
+        summary.groups++
+        if (Array.isArray(entry.actions) && frame.depth < LIMITS.maxDepth) {
+          stack.push({ items: entry.actions, depth: frame.depth + 1 })
+        }
+      } else {
+        summary.actions++
+      }
+    }
+  }
+  return summary
+}
+
+function luaLongBracketLevel(text, index) {
+  // Returns the number of "=" in a long bracket opening at `index`
+  // ("[[", "[=[", ...), or -1 when there is none.
+  if (text.charAt(index) !== "[") return -1
+  var j = index + 1
+  while (text.charAt(j) === "=") j++
+  return text.charAt(j) === "[" ? j - index - 1 : -1
+}
+
+// Lua source with every comment replaced by a space. Strings, including
+// long strings, stay, so a comment marker inside a string is not a comment.
+function stripLuaComments(source) {
+  var text = typeof source === "string" ? source : ""
+  var out = []
+  var i = 0
+  var n = text.length
+  while (i < n) {
+    var ch = text.charAt(i)
+    if (ch === "-" && text.charAt(i + 1) === "-") {
+      var level = luaLongBracketLevel(text, i + 2)
+      if (level >= 0) {
+        var close = "]" + new Array(level + 1).join("=") + "]"
+        var end = text.indexOf(close, i + 2 + level + 2)
+        i = end === -1 ? n : end + close.length
+      } else {
+        var newline = text.indexOf("\n", i)
+        i = newline === -1 ? n : newline
+      }
+      out.push(" ")
+      continue
+    }
+    if (ch === "\"" || ch === "'") {
+      var start = i
+      i++
+      while (i < n) {
+        var c = text.charAt(i)
+        if (c === "\\") { i += 2; continue }
+        if (c === ch || c === "\n") { i++; break }
+        i++
+      }
+      out.push(text.slice(start, Math.min(i, n)))
+      continue
+    }
+    var stringLevel = luaLongBracketLevel(text, i)
+    if (stringLevel >= 0) {
+      var closing = "]" + new Array(stringLevel + 1).join("=") + "]"
+      var stop = text.indexOf(closing, i + stringLevel + 2)
+      var next = stop === -1 ? n : stop + closing.length
+      out.push(text.slice(i, next))
+      i = next
+      continue
+    }
+    out.push(ch)
+    i++
+  }
+  return out.join("")
+}
+
+var PLUGIN_ID_CHAR = /[A-Za-z0-9._-]/
+
+// Whether a Hyprland bindings.lua refers to the plugin outside comments.
+// The id must stand on its own: "io.github.niklas-heer.keywink-dev" does
+// not count as Keywink.
+function hasKeywinkBindings(bindingsLuaText, pluginId) {
+  if (typeof bindingsLuaText !== "string" || bindingsLuaText.length === 0) return false
+  var id = typeof pluginId === "string" && pluginId ? pluginId : PLUGIN_ID
+  var code = stripLuaComments(bindingsLuaText.slice(0, MAX_BINDINGS_CHARS))
+  var from = 0
+  while (true) {
+    var at = code.indexOf(id, from)
+    if (at === -1) return false
+    var before = at > 0 ? code.charAt(at - 1) : ""
+    var after = code.charAt(at + id.length)
+    if (!PLUGIN_ID_CHAR.test(before) && !PLUGIN_ID_CHAR.test(after)) return true
+    from = at + 1
+  }
+}
+
+// A local file path from a file:// URL such as Qt.resolvedUrl() returns, or
+// "" for anything that is not a local absolute path.
+function localPathFromUrl(url) {
+  var text = String(url === undefined || url === null ? "" : url)
+  if (text.charAt(0) === "/") return hasControlChars(text) ? "" : text
+  if (text.indexOf("file://") !== 0) return ""
+  var rest = text.slice("file://".length)
+  if (rest.charAt(0) !== "/") return ""
+  var path
+  try {
+    path = rest.split("/").map(decodeURIComponent).join("/")
+  } catch (e) {
+    return ""
+  }
+  return hasControlChars(path) ? "" : path
+}
+
+// The path as shown to people, with the home folder abbreviated to "~".
+function abbreviateHome(path, homeDir) {
+  var text = typeof path === "string" ? path : ""
+  if (!homeDir || typeof homeDir !== "string") return text
+  if (text === homeDir) return "~"
+  return text.indexOf(homeDir + "/") === 0 ? "~" + text.slice(homeDir.length) : text
+}

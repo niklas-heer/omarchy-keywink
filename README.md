@@ -19,6 +19,7 @@ A typical sequence: press `Hyper + S` to jump into the Capture group, release it
 - **Mouse and arrows too.** Click a row, or use the arrow keys and Enter to pick one.
 - **Starter config.** Without a config file you get a ready-made set for apps, screenshots, system toggles, and windows.
 - **Live reload.** Saving the config file updates the guide. A broken edit shows the error and keeps the last working config.
+- **Bar icon with a setup card.** A ⌘ icon in the Omarchy bar shows whether your config and Hyprland bindings are in place. It creates, edits, and reloads the config for you, and turns red when the config has an error.
 - **Emoji or Nerd Font icons.** A label that starts with an emoji uses it as the icon. Otherwise you pick a Nerd Font glyph or get one per action type.
 
 ## Dependencies
@@ -33,11 +34,48 @@ A typical sequence: press `Hyper + S` to jump into the Capture group, release it
 omarchy plugin add https://github.com/niklas-heer/omarchy-keywink --enable
 ```
 
-This clones the plugin into `~/.config/omarchy/plugins/io.github.niklas-heer.keywink/` and enables it. Keywink is now loaded, but nothing opens it yet. Add a shortcut next.
+This clones the plugin into `~/.config/omarchy/plugins/io.github.niklas-heer.keywink/` and enables it. With `--enable`, it also puts the Keywink icon on the bar. In a terminal it asks for a section; `--yes` skips the question and uses `right`. Keywink is now loaded. Open it from the bar icon, or add a shortcut next.
+
+## Bar icon
+
+Keywink puts a ⌘ icon in the Omarchy bar. Left-click it to open the setup card. Right-click it to open or close the Key Guide.
+
+The setup card shows two status lines:
+
+- **Config:** whether Keywink uses the built-in starter, your own config (with its number of groups and actions), or a config with an error. An error also turns the icon red.
+- **Bindings:** whether `~/.config/hypr/bindings.lua` mentions Keywink outside a comment.
+
+Below them are five buttons:
+
+| Button | What it does |
+| --- | --- |
+| Open Key Guide | Opens the guide at the top level. |
+| Create & edit config | Copies the starter config to `~/.config/keywink/config.json` and opens it in your editor. It never replaces an existing file. Once the file exists, the button reads **Edit config**. |
+| Reload config | Reads the config and bindings again and reloads the guide. |
+| Copy Hyprland bindings | Copies the example bindings to the clipboard. Paste them at the end of your `bindings.lua`. |
+| Open bindings.lua | Opens `~/.config/hypr/bindings.lua` in your editor. |
+
+The editor is the one Omarchy uses (`omarchy-launch-editor`). The card only reads your files; the one write is the copy that creates a missing config.
+
+After an update from 0.1, or to put the icon back yourself, run:
+
+```sh
+omarchy bar put io.github.niklas-heer.keywink --section right
+```
+
+To move the icon, use `omarchy bar move`, for example `omarchy bar move io.github.niklas-heer.keywink --section left`. The sections are `left`, `centerBegin`, `center`, `centerEnd`, `tray`, and `right`. Put it in `tray` to keep it in the tray's drawer until you hover it.
+
+Dragging the icon off the bar disables Keywink on a fresh install, so your shortcuts stop working. To keep the shortcuts without a visible icon, move it into the tray's drawer:
+
+```sh
+omarchy bar move io.github.niklas-heer.keywink --section tray
+```
+
+You can also keep `{"id":"io.github.niklas-heer.keywink"}` in the `plugins` list of `~/.config/omarchy/shell.json`. That keeps the plugin loaded without the icon. To bring the icon back, run `omarchy bar put io.github.niklas-heer.keywink`.
 
 ## Hyprland keybindings
 
-Append [`examples/bindings.lua`](examples/bindings.lua) to your own bindings file. Do not copy it over the file, or you lose your existing bindings:
+Append [`examples/bindings.lua`](examples/bindings.lua) to your own bindings file. The bar icon's **Copy Hyprland bindings** and **Open bindings.lua** buttons do this by hand: copy, open, paste at the end, save. Or append it from a terminal. Do not copy it over the file, or you lose your existing bindings:
 
 ```sh
 cat ~/.config/omarchy/plugins/io.github.niklas-heer.keywink/examples/bindings.lua >> ~/.config/hypr/bindings.lua
@@ -94,11 +132,11 @@ Reload keyd after you edit the file (`keyd reload`, run as root).
 
 Keywink reads `~/.config/keywink/config.json` (or `$XDG_CONFIG_HOME/keywink/config.json`). The file lives outside the plugin folder, so `omarchy plugin update` never touches it. Until it exists, Keywink uses its built-in starter config and says so in the footer.
 
-To start from the starter config:
+To start from the starter config, click **Create & edit config** in the bar icon's setup card, or run:
 
 ```sh
 mkdir -p ~/.config/keywink
-cp ~/.config/omarchy/plugins/io.github.niklas-heer.keywink/examples/config.json ~/.config/keywink/
+cp -n ~/.config/omarchy/plugins/io.github.niklas-heer.keywink/examples/config.json ~/.config/keywink/
 ```
 
 The format is the same as Keywink on macOS. The root is a group, and every item has a single `key`:

@@ -24,5 +24,39 @@
   "list.noConfig": "Fix the config file to see your keys",
   "error.unreadable": "The config file cannot be read.",
   "notify.nothingToRepeat": "Nothing to repeat yet",
-  "notify.copied": "Copied snippet to clipboard"
+  "notify.copied": "Copied snippet to clipboard",
+  "bar.tooltip": "Keywink · %1",
+  "bar.status.starter": "Starter config",
+  "bar.status.custom": "Custom config",
+  "bar.status.error": "Config error",
+  "popup.badge.starter": "Starter",
+  "popup.badge.custom": "Custom",
+  "popup.badge.error": "Error",
+  "popup.config.starter": "Using built-in starter",
+  "popup.config.custom": "%1, %2",
+  "popup.groups": {
+    "one": "%1 group",
+    "other": "%1 groups"
+  },
+  "popup.actions": {
+    "one": "%1 action",
+    "other": "%1 actions"
+  },
+  "popup.bindings.ready": "Keywink reference found in bindings.lua",
+  "popup.bindings.missing": "No Keywink entry in bindings.lua",
+  "popup.action.open": "Open Key Guide",
+  "popup.action.create": "Create & edit config",
+  "popup.action.edit": "Edit config",
+  "popup.action.reload": "Reload config",
+  "popup.action.copyBindings": "Copy Hyprland bindings",
+  "popup.action.openBindings": "Open bindings.lua",
+  "popup.feedback.reloaded": "Reloaded",
+  "popup.feedback.reloadFailed": "Reload failed",
+  "popup.feedback.configError": "Config has an error",
+  "popup.feedback.copied": "Copied to clipboard",
+  "popup.feedback.copyFailed": "Copy failed",
+  "popup.feedback.snippetMissing": "Snippet not found",
+  "popup.feedback.createFailed": "Could not create",
+  "popup.footer.tip": "Right-click icon to open guide",
+  "notify.bindingsCopied": "Copied Hyprland bindings. Paste them into bindings.lua."
 }

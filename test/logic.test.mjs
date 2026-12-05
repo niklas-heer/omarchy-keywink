@@ -759,3 +759,137 @@ describe("buildActionExec", () => {
     }
   })
 })
+
+describe("summarizeConfig", () => {
+  test("counts nested groups and actions and collects top-level hints", () => {
+    const { root } = parseOk([
+      {
+        key: "g", type: "group", label: "Go", shortcutHint: "✦ G", actions: [
+          { key: "t", type: "application", value: "foot" },
+          { key: "n", type: "group", label: "Nested", shortcutHint: "nested hint", actions: [
+            { key: "a", type: "url", value: "https://example.com" },
+            { key: "d", type: "group", actions: [] }
+          ] }
+        ]
+      },
+      { key: "c", type: "command", value: "true", shortcutHint: "✦ C" },
+      { key: "s", type: "group", label: "Capture", actions: [] }
+    ])
+    assert.deepEqual(plain(Logic.summarizeConfig(root)), { groups: 4, actions: 3, hints: ["✦ G", "✦ C"] })
+  })
+
+  test("matches the starter config shipped in examples/config.json", () => {
+    const text = readFileSync(join(repo, "examples", "config.json"), "utf8")
+    const result = Logic.parseConfig(text)
+    assert.equal(result.ok, true, result.error)
+    const summary = plain(Logic.summarizeConfig(result.root))
+    assert.deepEqual(summary.hints, ["✦ G", "✦ S", "✦ X", "✦ W"])
+    assert.equal(summary.groups, 4)
+    assert.ok(summary.actions > 0)
+    assert.deepEqual(plain(Logic.summarizeConfig(Logic.starterConfig().root)), summary)
+  })
+
+  test("treats missing or malformed input as empty", () => {
+    const empty = { groups: 0, actions: 0, hints: [] }
+    for (const input of [undefined, null, "", 42, {}, { actions: "nope" }, Logic.emptyRoot()]) {
+      assert.deepEqual(plain(Logic.summarizeConfig(input)), empty, JSON.stringify(input))
+    }
+  })
+
+  test("skips junk entries, de-duplicates hints, and caps them", () => {
+    const actions = [null, "x", { type: "group" }]
+    for (let i = 0; i < 10; i++) actions.push({ type: "command", shortcutHint: "✦ " + (i % 8) })
+    actions.push({ type: "command", shortcutHint: "line\nbreak <b>" })
+    const summary = plain(Logic.summarizeConfig({ type: "group", actions }))
+    assert.equal(summary.groups, 1)
+    assert.equal(summary.actions, 11)
+    assert.deepEqual(summary.hints, ["✦ 0", "✦ 1", "✦ 2", "✦ 3", "✦ 4", "✦ 5"])
+    const single = plain(Logic.summarizeConfig({ actions: [{ type: "text", shortcutHint: "line\nbreak <b>" }] }))
+    assert.deepEqual(single.hints, ["line break <b>"])
+  })
+
+  test("stays bounded on a hand-built deep tree", () => {
+    let node = { type: "group", actions: [] }
+    const root = { type: "group", actions: [node] }
+    for (let i = 0; i < 100; i++) {
+      const child = { type: "group", actions: [] }
+      node.actions.push(child, { type: "command" })
+      node = child
+    }
+    const summary = Logic.summarizeConfig(root)
+    assert.ok(summary.groups <= Logic.LIMITS.maxDepth + 2)
+    assert.ok(summary.groups + summary.actions <= Logic.LIMITS.maxTotalItems)
+  })
+})
+
+describe("hasKeywinkBindings", () => {
+  const ID = "io.github.niklas-heer.keywink"
+
+  test("finds the shipped example snippet", () => {
+    const text = readFileSync(join(repo, "examples", "bindings.lua"), "utf8")
+    assert.equal(Logic.hasKeywinkBindings(text, ID), true)
+    assert.equal(Logic.hasKeywinkBindings(text), true, "defaults to the plugin id")
+  })
+
+  test("finds an active Keywink reference", () => {
+    assert.equal(Logic.hasKeywinkBindings(`o.bind("SUPER + SEMICOLON", "Keywink", { panel = "${ID}" })`, ID), true)
+    assert.equal(Logic.hasKeywinkBindings(`local K = '${ID}'\no.bind("X", "K", { panel = K })`, ID), true)
+    assert.equal(Logic.hasKeywinkBindings(`local K = [[${ID}]]`, ID), true)
+    assert.equal(Logic.hasKeywinkBindings(`local s = "--" o.bind("X", "${ID}")`, ID), true, "-- inside a string is no comment")
+    assert.equal(Logic.hasKeywinkBindings(`--[[ off ]] o.bind("X", "K", { panel = "${ID}" })`, ID), true)
+  })
+
+  test("ignores commented-out Keywink references", () => {
+    const lines = [
+      `-- o.bind("SUPER + SEMICOLON", "Keywink", { panel = "${ID}" })`,
+      `  --o.bind("X", "${ID}")`,
+      `--[[\no.bind("X", "K", { panel = "${ID}" })\n]]`,
+      `--[==[ "${ID}" ]] still a comment ]==]`,
+      `o.bind("SUPER + RETURN", "Terminal", "foot") -- ${ID}`
+    ]
+    for (const line of lines) assert.equal(Logic.hasKeywinkBindings(line, ID), false, line)
+    assert.equal(Logic.hasKeywinkBindings(lines.join("\n"), ID), false)
+    assert.equal(Logic.hasKeywinkBindings(lines.join("\n") + `\no.bind("A", "K", { panel = "${ID}" })`, ID), true)
+  })
+
+  test("needs the whole id", () => {
+    assert.equal(Logic.hasKeywinkBindings(`o.bind("X", "K", { panel = "${ID}-dev" })`, ID), false)
+    assert.equal(Logic.hasKeywinkBindings(`o.bind("X", "K", { panel = "com.${ID}" })`, ID), false)
+    assert.equal(Logic.hasKeywinkBindings(`o.bind("X", "K", { panel = "io.github.niklas-heer.keywinks" })`, ID), false)
+  })
+
+  test("returns false for empty or missing input", () => {
+    for (const input of [undefined, null, "", 42, {}, "-- nothing here", "o.bind('SUPER + B', 'Browser', 'firefox')"]) {
+      assert.equal(Logic.hasKeywinkBindings(input, ID), false, String(input))
+    }
+  })
+
+  test("handles unterminated strings and comments without throwing", () => {
+    assert.equal(Logic.hasKeywinkBindings(`local s = "unterminated\n"${ID}"`, ID), true)
+    assert.equal(Logic.hasKeywinkBindings(`--[[ never closed "${ID}"`, ID), false)
+    assert.equal(Logic.hasKeywinkBindings(`local s = [[ never closed ${ID}`, ID), true)
+  })
+})
+
+describe("localPathFromUrl", () => {
+  test("decodes local file URLs", () => {
+    assert.equal(Logic.localPathFromUrl("file:///home/a%20b/plugin/examples/config.json"), "/home/a b/plugin/examples/config.json")
+    assert.equal(Logic.localPathFromUrl("/already/a/path"), "/already/a/path")
+  })
+
+  test("rejects anything that is not a local absolute path", () => {
+    for (const input of [undefined, null, "", "qrc:/x", "https://example.com/x", "file://host/x", "relative/path", "file:///bad%E0%A4", "file:///a%0Ab", "/a\nb"]) {
+      assert.equal(Logic.localPathFromUrl(input), "", String(input))
+    }
+  })
+})
+
+describe("abbreviateHome", () => {
+  test("shortens paths inside the home folder only", () => {
+    assert.equal(Logic.abbreviateHome(HOME + "/.config/keywink/config.json", HOME), "~/.config/keywink/config.json")
+    assert.equal(Logic.abbreviateHome(HOME, HOME), "~")
+    assert.equal(Logic.abbreviateHome(HOME + "er/x", HOME), HOME + "er/x")
+    assert.equal(Logic.abbreviateHome("/etc/x", ""), "/etc/x")
+    assert.equal(Logic.abbreviateHome(undefined, HOME), "")
+  })
+})
