@@ -321,6 +321,11 @@ BarWidget {
     Commons.Util.execArgv(["omarchy-launch-editor", root.bindingsPath])
   }
 
+  function setupHyperKey() {
+    root.close()
+    Commons.Util.execArgv(Logic.buildHyperSetupArgv())
+  }
+
   // ------------------------------------------------------------ bar icon
 
   WidgetButton {
@@ -486,6 +491,14 @@ BarWidget {
           label: strings.t("popup.action.openBindings")
           radius: root.innerRadius
           onActivated: root.openBindings()
+        }
+
+        ActionRow {
+          width: parent.width
+          glyph: "\u{F0633}" // md-apple_keyboard_command
+          label: strings.t("popup.action.setupHyper")
+          radius: root.innerRadius
+          onActivated: root.setupHyperKey()
         }
       }
 

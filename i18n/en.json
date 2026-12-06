@@ -50,6 +50,7 @@
   "popup.action.reload": "Reload config",
   "popup.action.copyBindings": "Copy Hyprland bindings",
   "popup.action.openBindings": "Open bindings.lua",
+  "popup.action.setupHyper": "Set up Hyper key",
   "popup.feedback.reloaded": "Reloaded",
   "popup.feedback.reloadFailed": "Reload failed",
   "popup.feedback.configError": "Config has an error",

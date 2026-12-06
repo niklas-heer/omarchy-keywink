@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "io.github.niklas-heer.keywink",
   "name": "Keywink",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "author": "Niklas Heer",
   "license": "MIT",
   "description": "Keyboard launcher with a centered Key Guide: one shortcut, then single keys run apps and commands.",

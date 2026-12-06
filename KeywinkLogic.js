@@ -1157,3 +1157,14 @@ function abbreviateHome(path, homeDir) {
   if (text === homeDir) return "~"
   return text.indexOf(homeDir + "/") === 0 ? "~" + text.slice(homeDir.length) : text
 }
+
+var HYPER_SETUP_PROMPT =
+  "Help me set up a Hyper key (Caps Lock held = Ctrl+Alt+Shift+Super, tapped = Escape) for Keywink on Omarchy using keyd. " +
+  "First inspect my connected keyboards with hyprctl devices so we only remap the keyboard(s) that need it and do not interfere with programmable keyboards. " +
+  "Check whether keyd is already installed or configured so nothing is overwritten, then walk me through installing, configuring, and enabling it step by step."
+
+// Argv to hand Hyper key setup off to Omarchy's default coding agent without
+// running any privileged command inside the plugin itself.
+function buildHyperSetupArgv() {
+  return ["omarchy", "agent", "prompt", HYPER_SETUP_PROMPT]
+}

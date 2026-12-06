@@ -45,7 +45,7 @@ The setup card shows two status lines:
 - **Config:** whether Keywink uses the built-in starter, your own config (with its number of groups and actions), or a config with an error. An error also turns the icon red.
 - **Bindings:** whether `~/.config/hypr/bindings.lua` mentions Keywink outside a comment.
 
-Below them are five buttons:
+Below them are six buttons:
 
 | Button | What it does |
 | --- | --- |
@@ -54,6 +54,7 @@ Below them are five buttons:
 | Reload config | Reads the config and bindings again and reloads the guide. |
 | Copy Hyprland bindings | Copies the example bindings to the clipboard. Paste them at the end of your `bindings.lua`. |
 | Open bindings.lua | Opens `~/.config/hypr/bindings.lua` in your editor. |
+| Set up Hyper key | Hands Hyper key setup off to your default Omarchy coding agent (`omarchy agent prompt`), with no root access in the plugin. |
 
 The editor is the one Omarchy uses (`omarchy-launch-editor`). The card only reads your files; the one write is the copy that creates a missing config.
 
@@ -112,7 +113,9 @@ The last command reloads the config by hand. Keywink also reloads on its own whe
 
 ## Hyper key with keyd
 
-Most keyboards have no Hyper key. [keyd](https://github.com/rvaiya/keyd), a small key remapping daemon, can make Caps Lock act as Hyper while held and as Escape when tapped. Install and start it as its [README](https://github.com/rvaiya/keyd#installation) describes.
+Keywink assumes you may already have a Hyper key on a programmable keyboard (such as QMK or ZMK). On a standard or laptop keyboard, click **Set up Hyper key** in the bar icon's card. That hands the setup off to your Omarchy coding agent (`omarchy agent prompt`).
+
+To set it up by hand, install [keyd](https://github.com/rvaiya/keyd), a small key remapping daemon, as its [README](https://github.com/rvaiya/keyd#installation) describes. It makes Caps Lock act as Hyper while held and as Escape when tapped.
 
 If you already use keyd, do not replace your config. Add only the `capslock` line to your `[main]` section and the `[hyper:C-A-S-M]` layer. Otherwise, put this in `/etc/keyd/default.conf`:
 

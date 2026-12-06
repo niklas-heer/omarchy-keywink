@@ -893,3 +893,14 @@ describe("abbreviateHome", () => {
     assert.equal(Logic.abbreviateHome(undefined, HOME), "")
   })
 })
+
+describe("buildHyperSetupArgv", () => {
+  test("hands off to omarchy agent prompt as an argv vector", () => {
+    const argv = Array.from(Logic.buildHyperSetupArgv())
+    assert.deepEqual(argv.slice(0, 3), ["omarchy", "agent", "prompt"])
+    assert.equal(argv.length, 4)
+    assert.equal(typeof argv[3], "string")
+    assert.ok(argv[3].includes("keyd"))
+    assert.ok(argv[3].includes("hyprctl devices"))
+  })
+})
