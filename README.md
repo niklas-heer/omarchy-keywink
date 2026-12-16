@@ -2,6 +2,8 @@
 
 A keyboard-driven command launcher for the [Omarchy](https://omarchy.org) desktop. Press one shortcut, then a few single keys, and Keywink takes a screenshot, opens an app, or runs a command. A centered Key Guide shows what each key does, so you never have to memorize a shortcut table.
 
+[Try the Key Guide in your browser](https://keywink.nheer.io/#demo). Choose Omarchy to try the plugin’s shortcuts on a simulated desktop.
+
 ![Keywink Key Guide preview](preview.png)
 
 ## Overview
